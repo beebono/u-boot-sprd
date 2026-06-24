@@ -206,7 +206,7 @@
 			uart0: serial@0 {
 				compatible = "sprd,ums512-uart",
 					     "sprd,sc9836-uart";
-				reg = <0x0 0x100>;
+				reg = <0 0x0 0 0x100>;
 				interrupts = <GIC_SPI 2 IRQ_TYPE_LEVEL_HIGH>;
 				clocks = <&ext_26m>;
 				status = "disabled";
@@ -215,7 +215,7 @@
 			uart1: serial@100000 {
 				compatible = "sprd,ums512-uart",
 					     "sprd,sc9836-uart";
-				reg = <0x100000 0x100>;
+				reg = <0 0x100000 0 0x100>;
 				interrupts = <GIC_SPI 3 IRQ_TYPE_LEVEL_HIGH>;
 				clocks = <&ext_26m>;
 				status = "disabled";
@@ -363,6 +363,17 @@
 				clocks = <&aonapb_gate CLK_APCPU_WDG_EB>,
 		   	    <&aonapb_gate CLK_AC_WDG_RTC_EB>;
 				clock-names = "enable", "rtc_enable";
+			};
+
+			usb: usb@5fff0000 {
+				compatible = "sprd,sharkl5pro-musb", "sprd,sharkl3-musb";
+				reg = <0 0x5fff0000 0 0x2000>;
+				interrupts = <GIC_SPI 69 IRQ_TYPE_LEVEL_HIGH>;
+				interrupt-names = "mc";
+				clocks = <&aonapb_gate CLK_OTG_UTMI_EB>;
+				clock-names = "core_clk";
+				dr-mode = "peripheral";
+				status = "disabled";
 			};
 
 			hwlock: hwspinlock@327f0000 {
