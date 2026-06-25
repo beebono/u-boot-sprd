@@ -19,7 +19,15 @@
 
 	memory@80000000 {
 		device_type = "memory";
-		reg = <0x0 0x80000000 0x1 0xfffff000>;
+		/*
+		 * AP linear view is 2GB at 0x80000000, matching the stock
+		 * device DTB (device/stock/dtb_stock.dts) even though the
+		 * board carries 3GB physical — Unisoc reserves the top for
+		 * modem/secure carveouts. This must stay within the 2GB
+		 * mach-sprd mmu_map window or u-boot faults relocating to
+		 * top-of-RAM before any console exists.
+		 */
+		reg = <0x0 0x80000000 0x0 0x80000000>;
 	};
 
 	chosen {
