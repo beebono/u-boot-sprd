@@ -13,7 +13,12 @@ CONFIG_BOOTMETH_EXTLINUX=y
 CONFIG_SD_BOOT=y
 CONFIG_OF_BOARD_SETUP=y
 CONFIG_USE_BOOTCOMMAND=y
-CONFIG_BOOTCOMMAND="bootflow scan -lb"
+# Blind bring-up beacon: this board has no UART pad and our panel/backlight is
+# dark under mainline u-boot, so liveness is invisible. Bring up the fastboot
+# USB gadget FIRST -- if the host enumerates 0525:a4a7 we have proof u-boot
+# reached the main loop *and* an interactive channel (fastboot getvar / boot).
+# Fall through to the normal extlinux scan only if fastboot returns.
+CONFIG_BOOTCOMMAND="fastboot usb 0; bootflow scan -lb"
 CONFIG_BOOTDELAY=2
 CONFIG_USE_PREBOOT=y
 CONFIG_DEFAULT_FDT_FILE="sprd/ums512-1h10.dtb"
@@ -22,6 +27,7 @@ CONFIG_CONSOLE_FLUSH_ON_NEWLINE=y
 # CONFIG_DISPLAY_CPUINFO is not set
 # CONFIG_CYCLIC is not set
 CONFIG_LAST_STAGE_INIT=y
+CONFIG_BOARD_LATE_INIT=y
 CONFIG_CMD_UFETCH=y
 CONFIG_CMD_ABOOTIMG=y
 # CONFIG_CMD_BOOTDEV is not set
@@ -32,6 +38,7 @@ CONFIG_CMD_ABOOTIMG=y
 # CONFIG_CMD_BIND is not set
 CONFIG_CMD_BOOTI=y
 CONFIG_CMD_DM=y
+CONFIG_CMD_FASTBOOT=y
 CONFIG_CMD_FAT=y
 CONFIG_CMD_LSBLK=y
 CONFIG_CMD_MMC=y
