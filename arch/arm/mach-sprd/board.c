@@ -5,6 +5,7 @@
 
 #include <asm/armv8/mmu.h>
 #include <asm/global_data.h>
+#include <asm/io.h>
 #include <asm/system.h>
 #include <linux/sizes.h>
 
@@ -53,7 +54,22 @@ int dram_init_banksize(void)
 
 int board_init(void)
 {
+#if defined(CONFIG_TARGET_UMS9230)
 	/* HACK: Set SDIO 2x clock source to RPLL */
 	*((u32*)0x20010074) = 4;
+#elif defined(CONFIG_TARGET_UMS512)
+	/*
+	 * HACK: Set SDIO 2x clock sources to RPLL (parent index 4,
+	 * cf. Linux sdio_parents). Mux registers live in the AP clock
+	 * block (base 0x20200000), only bits [2:0] are touched.
+	 * Should be done using the clock framework instead.
+	 */
+	writel((readl((void *)0x20200080) & ~0x7) | 0x4,
+	       (void *)0x20200080); /* sdio0 */
+	writel((readl((void *)0x20200088) & ~0x7) | 0x4,
+	       (void *)0x20200088); /* sdio1 */
+	writel((readl((void *)0x20200090) & ~0x7) | 0x4,
+	       (void *)0x20200090); /* emmc */
+#endif
 	return 0;
 }
